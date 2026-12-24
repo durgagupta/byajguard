@@ -99,12 +99,13 @@ export function ScenarioSummaryCards({
             {formatNPR(evaluation.worstEMI, 'full')}
           </div>
           <div className="mt-1 text-xs text-slate-600">
-            Worst Rate:{' '}
+            Full Rate:{' '}
             <span className="font-mono-num font-bold text-rose-700">
               {evaluation.worstRate.toFixed(2)}%
             </span>{' '}
             <span className="text-slate-500">
-              (+{evaluation.rateVolatility.toFixed(2)}% jump)
+              ({evaluation.effectiveWorstBase.toFixed(2)}% peak base +{' '}
+              {evaluation.effectivePremium.toFixed(2)}% prem.)
             </span>
           </div>
         </div>

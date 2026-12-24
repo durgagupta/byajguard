@@ -140,8 +140,8 @@ export function BankComparisonTable({
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
               <th className="px-4 py-3">Bank</th>
-              <th className="px-3 py-3 text-right">Current Rate</th>
-              <th className="px-3 py-3 text-right">5-Yr Peak Rate</th>
+              <th className="px-3 py-3 text-right">Current Full Rate</th>
+              <th className="px-3 py-3 text-right">5-Yr Peak Full Rate</th>
               <th className="px-3 py-3 text-right">Good EMI / mo</th>
               <th className="px-3 py-3 text-right">Worst EMI / mo</th>
               <th className="px-3 py-3 text-right">Worst Income %</th>
@@ -192,11 +192,16 @@ export function BankComparisonTable({
                   </td>
                   <td className="font-mono-num px-3 py-3 text-right font-semibold text-emerald-700">
                     {ev.currentRate.toFixed(2)}%
+                    <div className="text-[10px] font-normal text-slate-400">
+                      {ev.effectiveCurrentBase.toFixed(2)}% +{' '}
+                      {ev.effectivePremium.toFixed(2)}%
+                    </div>
                   </td>
                   <td className="font-mono-num px-3 py-3 text-right font-semibold text-rose-700">
                     {ev.worstRate.toFixed(2)}%
-                    <div className="text-[10px] font-normal text-slate-400">
-                      +{ev.rateVolatility.toFixed(2)}%
+                    <div className="text-[10px] font-normal text-slate-500">
+                      {ev.effectiveWorstBase.toFixed(2)}% +{' '}
+                      {ev.effectivePremium.toFixed(2)}%
                     </div>
                   </td>
                   <td className="font-mono-num px-3 py-3 text-right font-semibold text-slate-800">

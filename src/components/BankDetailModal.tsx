@@ -145,21 +145,30 @@ export function BankDetailModal({
         {/* Summary Stats */}
         <div className="mt-4 grid grid-cols-3 gap-3 text-xs">
           <div className="rounded-xl bg-emerald-50 p-3">
-            <div className="text-emerald-800">Good EMI</div>
+            <div className="text-emerald-800">Good EMI ({evaluation.currentRate.toFixed(2)}%)</div>
             <div className="font-mono-num mt-0.5 text-sm font-bold text-emerald-950">
               {formatNPR(evaluation.goodEMI, 'full')}
             </div>
+            <div className="font-mono-num mt-0.5 text-[10px] text-emerald-700">
+              {evaluation.effectiveCurrentBase.toFixed(2)}% base + {evaluation.effectivePremium.toFixed(2)}%
+            </div>
           </div>
           <div className="rounded-xl bg-slate-100 p-3">
-            <div className="text-slate-600">5-Yr Avg EMI</div>
+            <div className="text-slate-600">5-Yr Avg EMI ({evaluation.avgRate.toFixed(2)}%)</div>
             <div className="font-mono-num mt-0.5 text-sm font-bold text-slate-900">
               {formatNPR(evaluation.avgEMI, 'full')}
             </div>
+            <div className="font-mono-num mt-0.5 text-[10px] text-slate-500">
+              {evaluation.fiveYearAvgBase.toFixed(2)}% base + {evaluation.effectivePremium.toFixed(2)}%
+            </div>
           </div>
           <div className="rounded-xl bg-rose-50 p-3">
-            <div className="text-rose-800">Worst EMI</div>
+            <div className="text-rose-800">Worst EMI ({evaluation.worstRate.toFixed(2)}%)</div>
             <div className="font-mono-num mt-0.5 text-sm font-bold text-rose-950">
               {formatNPR(evaluation.worstEMI, 'full')}
+            </div>
+            <div className="font-mono-num mt-0.5 text-[10px] text-rose-700">
+              {evaluation.effectiveWorstBase.toFixed(2)}% peak + {evaluation.effectivePremium.toFixed(2)}%
             </div>
           </div>
         </div>
