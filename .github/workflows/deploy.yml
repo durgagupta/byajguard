@@ -7,6 +7,13 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      clear_client_storage:
+        description: 'Clear returning users localStorage on this deploy'
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   verify:
@@ -36,7 +43,7 @@ jobs:
 
   deploy:
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     name: Deploy to byajguard.durgagupta.com.np
     steps:
@@ -53,6 +60,8 @@ jobs:
         run: npm ci
 
       - name: Build production bundle
+        env:
+          VITE_STORAGE_VERSION: ${{ inputs.clear_client_storage && github.run_id || '' }}
         run: npm run build
 
       - name: Apply D1 migrations

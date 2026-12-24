@@ -7,25 +7,23 @@ import { PlannerInputs } from './components/PlannerInputs';
 import { ScenarioSummaryCards } from './components/ScenarioSummaryCards';
 import { useBankOverrides } from './hooks/useBankOverrides';
 import { useNepalBanks } from './hooks/useNepalBanks';
+import { usePersistedPlanner } from './hooks/usePersistedPlanner';
 import {
   evaluateBankScenario,
   type BankEvaluation,
-  type PlannerInputs as PlannerInputsType,
 } from './lib/loanMath';
 
-const DEFAULT_INPUTS: PlannerInputsType = {
-  loanAmount: 10_000_000, // 1 Crore NPR
-  tenureYears: 20,
-  monthlyIncome: 150_000, // 1.5 Lakh NPR/month
-  existingEMI: 0,
-  targetMaxRatioPercent: 30,
-  stressBufferPercent: 0,
-};
-
 export function App() {
-  const [inputs, setInputs] = useState<PlannerInputsType>(DEFAULT_INPUTS);
-  const [compactCurrency, setCompactCurrency] = useState(true);
-  const [selectedBankId, setSelectedBankId] = useState<string>('rbb');
+  const {
+    inputs,
+    selectedBankId,
+    compactCurrency,
+    setInputs,
+    setSelectedBankId,
+    setCompactCurrency,
+    resetPlannerState,
+    isModified,
+  } = usePersistedPlanner();
   const [inspectedBankId, setInspectedBankId] = useState<string | null>(null);
 
   const { banks, dataSource } = useNepalBanks();
@@ -89,14 +87,17 @@ export function App() {
             >
               {dataSource === 'd1' ? 'Live D1 DB' : 'Snapshot Data'}
             </span>
-            {overrideCount > 0 && (
+            {(isModified || overrideCount > 0) && (
               <button
                 type="button"
-                onClick={resetAllOverrides}
+                onClick={() => {
+                  resetPlannerState();
+                  resetAllOverrides();
+                }}
                 className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset {overrideCount} Edit{overrideCount > 1 ? 's' : ''}
+                Reset Defaults
               </button>
             )}
             <button
