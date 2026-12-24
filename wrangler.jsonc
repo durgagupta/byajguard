@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "byajguard",
+  "account_id": "f3f1c7bc1e0c7311024581786271cf78",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "byajguard-db",
+      "database_id": "939d9bc4-f0a7-4fed-8da1-2faac631df2c"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "byajguard.durgagupta.com.np",
+      "custom_domain": true
+    }
+  ]
+}
