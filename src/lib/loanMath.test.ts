@@ -43,6 +43,13 @@ describe('calculateEMI', () => {
     expect(calculateEMI(0, 6, 20)).toBe(0);
     expect(calculateEMI(1_000_000, 6, 0)).toBe(0);
   });
+
+  it('supports 40-year NRB first-time homebuyer tenure', () => {
+    const emi40 = calculateEMI(10_000_000, 6, 40);
+    const emi20 = calculateEMI(10_000_000, 6, 20);
+    expect(emi40).toBeCloseTo(55021.37, 1);
+    expect(emi40).toBeLessThan(emi20);
+  });
 });
 
 describe('calculateMaxLoanFromEMI', () => {

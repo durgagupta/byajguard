@@ -68,3 +68,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: f3f1c7bc1e0c7311024581786271cf78
           command: deploy
+

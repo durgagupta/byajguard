@@ -121,17 +121,36 @@ export function PlannerInputs({ inputs, onChange, compactCurrency }: Props) {
                 id="tenure-years"
                 type="range"
                 min={5}
-                max={25}
+                max={40}
                 step={1}
                 value={inputs.tenureYears}
                 onChange={(e) => updateField('tenureYears', Number(e.target.value))}
                 className="w-full accent-emerald-600"
               />
-              <div className="mt-1 flex justify-between text-[11px] text-slate-400">
-                <span>5y</span>
-                <span>15y</span>
-                <span>25y</span>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {[15, 20, 25, 30, 40].map((yr) => (
+                  <button
+                    key={yr}
+                    type="button"
+                    onClick={() => updateField('tenureYears', yr)}
+                    className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
+                      inputs.tenureYears === yr
+                        ? 'bg-slate-800 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {yr}y{yr === 40 ? ' (NRB)' : ''}
+                  </button>
+                ))}
               </div>
+              {inputs.tenureYears > 25 && (
+                <p className="mt-1.5 rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] leading-snug text-sky-900">
+                  <strong>NRB 40-Yr Rule:</strong> Up to 40y applies to
+                  first-time homebuyers (≤ रू 3 Cr, ≤ 3,000 sq.ft, 80% LTV, no
+                  rental income). Note: longer tenure lowers EMI but multiplies
+                  total interest paid.
+                </p>
+              )}
             </div>
 
             <div>
