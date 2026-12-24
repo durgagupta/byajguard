@@ -26,7 +26,7 @@ export function App() {
   } = usePersistedPlanner();
   const [inspectedBankId, setInspectedBankId] = useState<string | null>(null);
 
-  const { banks, dataSource } = useNepalBanks();
+  const { banks } = useNepalBanks();
 
   const {
     overrides,
@@ -67,7 +67,10 @@ export function App() {
                 <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
                   ByajGuard
                 </h1>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase">
+                  Beta
+                </span>
+                <span className="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">
                   Nepal Home Loan Planner
                 </span>
               </div>
@@ -78,15 +81,6 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span
-              className={`hidden rounded-full px-2.5 py-1 text-[11px] font-semibold sm:inline-flex ${
-                dataSource === 'd1'
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-slate-100 text-slate-600'
-              }`}
-            >
-              {dataSource === 'd1' ? 'Live D1 DB' : 'Snapshot Data'}
-            </span>
             {(isModified || overrideCount > 0) && (
               <button
                 type="button"
@@ -154,10 +148,16 @@ export function App() {
           onInspectBank={(ev) => setInspectedBankId(ev.bank.id)}
         />
 
-        {/* Footer Disclaimer */}
-        <footer className="border-t border-slate-200 pt-5 pb-8 text-center text-xs text-slate-500">
+        {/* Footer Disclaimer & Privacy Declaration */}
+        <footer className="space-y-2 border-t border-slate-200 pt-5 pb-8 text-center text-xs text-slate-500">
+          <p className="font-medium text-slate-700">
+            Privacy Declaration: We do not collect, transmit, or store any of
+            your personal or financial data on our servers. All loan, income,
+            and EMI inputs stay strictly in your browser&apos;s local storage
+            and can be cleared anytime via &ldquo;Reset Defaults&rdquo;.
+          </p>
           <p>
-            <strong>ByajGuard</strong> ·{' '}
+            <strong>ByajGuard (Beta)</strong> ·{' '}
             <span className="font-medium text-slate-700">
               byajguard.durgagupta.com.np
             </span>{' '}
