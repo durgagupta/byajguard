@@ -1,6 +1,6 @@
 -- Seed all 20 Nepal Class A Commercial Banks & 5-Year Base Rate History
 
-INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('rbb', 'Rastriya Banijya Bank', 'RBB', 'Government', 3.86, 0.25, 80, 25, 'Poush 2083: 3.86% base + 0.25% = 4.11% home loan. Falgun 2079 peak base rate was 9.29%.', 'https://www.rbb.com.np/');
+INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('rbb', 'Rastriya Banijya Bank', 'RBB', 'Government', 3.86, 0.25, 80, 25, 'Poush 2083: 3.86% base + 0.25% = 4.11% home loan. Falgun 2079 peak base rate was 9.29%.', 'https://www.rbb.com.np/content/rate-of-interest');
 DELETE FROM bank_base_rate_history WHERE bank_id = 'rbb';
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2021 (Ash 78)', 1, 5.41);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2022 (Ash 79)', 2, 7.63);
@@ -9,7 +9,7 @@ INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALU
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2025 (Ashw 82)', 5, 4.54);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2026 (Poush 83)', 6, 3.86);
 
-INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('nbl', 'Nepal Bank Limited', 'NBL', 'Government', 4.32, 0, 80, 25, 'Poush 2083: 4.32% base, offering 4.32% home loan; Ashad 2080 base rate was 9.92%.', 'https://nepalbank.com.np/');
+INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('nbl', 'Nepal Bank Limited', 'NBL', 'Government', 4.32, 0, 80, 25, 'Poush 2083: 4.32% base, offering 4.32% home loan; Ashad 2080 base rate was 9.92%.', 'https://nepalbank.com.np/interest-rate');
 DELETE FROM bank_base_rate_history WHERE bank_id = 'nbl';
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('nbl', '2021 (Ash 78)', 1, 5.73);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('nbl', '2022 (Ash 79)', 2, 7.99);
@@ -45,7 +45,7 @@ INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALU
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('pcbl', '2025 (Ashw 82)', 5, 5.8);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('pcbl', '2026 (Poush 83)', 6, 4.8);
 
-INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('adbl', 'Agricultural Development Bank', 'ADBL', 'Government', 4.6, 0, 80, 25, 'Poush 2083: 4.60% base, offering 4.60% home loan; Poush 2079 peak was 11.06%.', 'https://adbl.gov.np/');
+INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('adbl', 'Agricultural Development Bank', 'ADBL', 'Government', 4.6, 0, 80, 25, 'Poush 2083: 4.60% base, offering 4.60% home loan; Poush 2079 peak was 11.06%.', 'https://adbl.gov.np/en/base-rate');
 DELETE FROM bank_base_rate_history WHERE bank_id = 'adbl';
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('adbl', '2021 (Ash 78)', 1, 7.13);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('adbl', '2022 (Ash 79)', 2, 8.9);
@@ -108,7 +108,7 @@ INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALU
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('mbl', '2025 (Ashw 82)', 5, 5.8);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('mbl', '2026 (Poush 83)', 6, 4.91);
 
-INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('nsbi', 'Nepal SBI Bank', 'NSBI', 'Joint Venture', 4.99, 0.5, 80, 25, 'Poush 2083: 4.99% base + 0.50% = 5.49% home loan.', 'https://nsbi.statebank/interest-rates');
+INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note, source_url) VALUES ('nsbi', 'Nepal SBI Bank', 'NSBI', 'Joint Venture', 4.99, 0.5, 80, 25, 'Poush 2083: 4.99% base + 0.50% = 5.49% home loan.', 'https://nsbl.statebank/interest-rates-loans');
 DELETE FROM bank_base_rate_history WHERE bank_id = 'nsbi';
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('nsbi', '2021 (Ash 78)', 1, 6.9);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('nsbi', '2022 (Ash 79)', 2, 9.61);

@@ -20,7 +20,7 @@ export const NEPAL_BANKS: NepalBank[] = [
     typicalPremium: 0.25,
     ltvLimitPercent: 80,
     maxTenureYears: 25,
-    sourceUrl: 'https://www.rbb.com.np/',
+    sourceUrl: 'https://www.rbb.com.np/content/rate-of-interest',
     note: 'Poush 2083: 3.86% base + 0.25% = 4.11% home loan. Falgun 2079 peak base rate was 9.29%.',
     fiveYearHistory: [
       { period: '2021 (Ash 78)', baseRate: 5.41 },
@@ -40,7 +40,7 @@ export const NEPAL_BANKS: NepalBank[] = [
     typicalPremium: 0.0,
     ltvLimitPercent: 80,
     maxTenureYears: 25,
-    sourceUrl: 'https://nepalbank.com.np/',
+    sourceUrl: 'https://nepalbank.com.np/interest-rate',
     note: 'Poush 2083: 4.32% base, offering 4.32% home loan; Ashad 2080 base rate was 9.92%.',
     fiveYearHistory: [
       { period: '2021 (Ash 78)', baseRate: 5.73 },
@@ -120,7 +120,7 @@ export const NEPAL_BANKS: NepalBank[] = [
     typicalPremium: 0.0,
     ltvLimitPercent: 80,
     maxTenureYears: 25,
-    sourceUrl: 'https://adbl.gov.np/',
+    sourceUrl: 'https://adbl.gov.np/en/base-rate',
     note: 'Poush 2083: 4.60% base, offering 4.60% home loan; Poush 2079 peak was 11.06%.',
     fiveYearHistory: [
       { period: '2021 (Ash 78)', baseRate: 7.13 },
@@ -260,7 +260,7 @@ export const NEPAL_BANKS: NepalBank[] = [
     typicalPremium: 0.5,
     ltvLimitPercent: 80,
     maxTenureYears: 25,
-    sourceUrl: 'https://nsbi.statebank/interest-rates',
+    sourceUrl: 'https://nsbl.statebank/interest-rates-loans',
     note: 'Poush 2083: 4.99% base + 0.50% = 5.49% home loan.',
     fiveYearHistory: [
       { period: '2021 (Ash 78)', baseRate: 6.9 },
