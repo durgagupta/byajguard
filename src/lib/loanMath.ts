@@ -16,6 +16,7 @@ export interface NepalBank {
   ltvLimitPercent: number;
   maxTenureYears: number;
   note?: string;
+  sourceUrl?: string;
 }
 
 export interface BankOverride {

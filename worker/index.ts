@@ -13,6 +13,7 @@ interface BankRow {
   ltv_limit_percent: number;
   max_tenure_years: number;
   note: string | null;
+  source_url: string | null;
 }
 
 interface HistoryRow {
@@ -48,7 +49,7 @@ export default {
         const [banksResult, historyResult] = await Promise.all([
           env.DB.prepare(
             `SELECT id, name, short_name, category, current_base_rate,
-                    typical_premium, ltv_limit_percent, max_tenure_years, note
+                    typical_premium, ltv_limit_percent, max_tenure_years, note, source_url
              FROM banks
              ORDER BY current_base_rate ASC`,
           ).all<BankRow>(),
@@ -80,6 +81,7 @@ export default {
           ltvLimitPercent: b.ltv_limit_percent,
           maxTenureYears: b.max_tenure_years,
           ...(b.note ? { note: b.note } : {}),
+          ...(b.source_url ? { sourceUrl: b.source_url } : {}),
           fiveYearHistory: historyMap.get(b.id) ?? [],
         }));
 

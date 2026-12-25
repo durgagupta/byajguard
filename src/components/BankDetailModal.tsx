@@ -1,4 +1,4 @@
-import { RotateCcw, Save, X } from 'lucide-react';
+import { ExternalLink, RotateCcw, Save, X } from 'lucide-react';
 import { useState } from 'react';
 import {
   CartesianGrid,
@@ -81,6 +81,17 @@ export function BankDetailModal({
             <h3 className="mt-1 text-lg font-bold text-slate-900">{bank.name}</h3>
             {bank.note && (
               <p className="mt-0.5 text-xs text-slate-500">{bank.note}</p>
+            )}
+            {bank.sourceUrl && (
+              <a
+                href={bank.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+              >
+                Official Bank Rate Source
+                <ExternalLink className="h-3 w-3" />
+              </a>
             )}
           </div>
           <button
