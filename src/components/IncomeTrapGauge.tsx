@@ -25,10 +25,7 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
     2,
     Math.floor((evaluation.currentRate - 0.5) * 2) / 2,
   );
-  const maxRate = Math.max(
-    minRate + 2,
-    Math.ceil((evaluation.worstRate + 1) * 2) / 2,
-  );
+  const maxRate = Math.max(15, Math.ceil(evaluation.worstRate + 1));
 
   const sensitivityData = buildSensitivityCurve(
     inputs.loanAmount,
@@ -148,12 +145,11 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
           <div>
             <h3 className="text-sm font-bold text-slate-900">
               EMI Shock Curve ({evaluation.bank.shortName}:{' '}
-              {evaluation.currentRate.toFixed(2)}% to{' '}
-              {evaluation.worstRate.toFixed(2)}%)
+              {minRate.toFixed(1)}% to {maxRate.toFixed(0)}%)
             </h3>
             <p className="text-xs text-slate-500">
-              Monthly EMI from {evaluation.bank.shortName}&apos;s Current Full
-              Rate to 5-Yr Peak Full Rate
+              Now ({evaluation.currentRate.toFixed(2)}%) vs. 5-Yr Peak (
+              {evaluation.worstRate.toFixed(2)}%) up to {maxRate.toFixed(0)}%
             </p>
           </div>
           <span className="font-mono-num text-xs font-semibold text-slate-500">
