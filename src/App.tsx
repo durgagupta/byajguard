@@ -1,10 +1,14 @@
 import { Info, RotateCcw, Shield } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { AmortizationTable } from './components/AmortizationTable';
 import { BankComparisonTable } from './components/BankComparisonTable';
 import { BankDetailModal } from './components/BankDetailModal';
 import { IncomeTrapGauge } from './components/IncomeTrapGauge';
 import { PlannerInputs } from './components/PlannerInputs';
+import { PrepaymentSaver } from './components/PrepaymentSaver';
+import { RentVsBuyCard } from './components/RentVsBuyCard';
 import { ScenarioSummaryCards } from './components/ScenarioSummaryCards';
+import { SharePlanBar } from './components/SharePlanBar';
 import { useBankOverrides } from './hooks/useBankOverrides';
 import { useNepalBanks } from './hooks/useNepalBanks';
 import { usePersistedPlanner } from './hooks/usePersistedPlanner';
@@ -140,12 +144,36 @@ export function App() {
         {/* Trap Gauge & Sensitivity Curve */}
         <IncomeTrapGauge evaluation={activeEvaluation} inputs={inputs} />
 
+        {/* Shareable Plan Link & Family Summary */}
+        <SharePlanBar evaluation={activeEvaluation} inputs={inputs} />
+
+        {/* Prepayment & Dashain Lump-Sum Saver */}
+        <PrepaymentSaver
+          evaluation={activeEvaluation}
+          inputs={inputs}
+          compactCurrency={compactCurrency}
+        />
+
+        {/* Rent vs. Buy Reality Check */}
+        <RentVsBuyCard
+          evaluation={activeEvaluation}
+          inputs={inputs}
+          compactCurrency={compactCurrency}
+        />
+
         {/* All 20 Nepal Banks Table */}
         <BankComparisonTable
           evaluations={evaluations}
           selectedBankId={selectedBankId}
           onSelectBank={setSelectedBankId}
           onInspectBank={(ev) => setInspectedBankId(ev.bank.id)}
+        />
+
+        {/* Yearly Amortization Schedule */}
+        <AmortizationTable
+          evaluation={activeEvaluation}
+          inputs={inputs}
+          compactCurrency={compactCurrency}
         />
 
         {/* Footer Disclaimer & Privacy Declaration */}

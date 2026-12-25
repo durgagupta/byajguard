@@ -60,3 +60,4 @@ describe('reconcileStorageVersion', () => {
     expect(storage.getItem(PLANNER_STORAGE_KEY)).toBeNull();
   });
 });
+

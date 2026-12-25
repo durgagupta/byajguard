@@ -1,5 +1,10 @@
 import { ShieldAlert, SlidersHorizontal, Wallet } from 'lucide-react';
-import { formatNPR, type PlannerInputs as PlannerInputsType } from '../lib/loanMath';
+import {
+  formatNPR,
+  LOAN_TYPE_CONFIG,
+  type LoanType,
+  type PlannerInputs as PlannerInputsType,
+} from '../lib/loanMath';
 
 interface Props {
   inputs: PlannerInputsType;
@@ -23,12 +28,27 @@ const INCOME_PRESETS = [
 
 export function PlannerInputs({ inputs, onChange, compactCurrency }: Props) {
   const mode = compactCurrency ? 'compact' : 'full';
+  const loanType: LoanType = inputs.loanType ?? 'home';
+  const typeConfig = LOAN_TYPE_CONFIG[loanType];
 
   const updateField = <K extends keyof PlannerInputsType>(
     key: K,
     value: PlannerInputsType[K],
   ) => {
     onChange({ ...inputs, [key]: value });
+  };
+
+  const handleLoanTypeChange = (nextType: LoanType) => {
+    const cfg = LOAN_TYPE_CONFIG[nextType];
+    onChange({
+      ...inputs,
+      loanType: nextType,
+      tenureYears: Math.min(inputs.tenureYears, cfg.maxTenureYears) || cfg.defaultTenureYears,
+      loanAmount:
+        inputs.loanAmount === LOAN_TYPE_CONFIG[loanType].defaultLoanAmount
+          ? cfg.defaultLoanAmount
+          : inputs.loanAmount,
+    });
   };
 
   return (
@@ -43,9 +63,26 @@ export function PlannerInputs({ inputs, onChange, compactCurrency }: Props) {
               Your Loan &amp; Household Income Profile
             </h2>
             <p className="text-xs text-slate-500">
-              Stress-test your home loan against 5-year peak Nepal bank base rates
+              {typeConfig.ltvNote} · Stress-tested against 5-year peak base rates
             </p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
+          {(['home', 'auto', 'education'] as LoanType[]).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => handleLoanTypeChange(t)}
+              className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                loanType === t
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {LOAN_TYPE_CONFIG[t].label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -120,28 +157,30 @@ export function PlannerInputs({ inputs, onChange, compactCurrency }: Props) {
               <input
                 id="tenure-years"
                 type="range"
-                min={5}
-                max={40}
+                min={1}
+                max={typeConfig.maxTenureYears}
                 step={1}
-                value={inputs.tenureYears}
+                value={Math.min(inputs.tenureYears, typeConfig.maxTenureYears)}
                 onChange={(e) => updateField('tenureYears', Number(e.target.value))}
                 className="w-full accent-emerald-600"
               />
               <div className="mt-1.5 flex flex-wrap gap-1">
-                {[15, 20, 25, 30, 40].map((yr) => (
-                  <button
-                    key={yr}
-                    type="button"
-                    onClick={() => updateField('tenureYears', yr)}
-                    className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
-                      inputs.tenureYears === yr
-                        ? 'bg-slate-800 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    {yr}y{yr === 40 ? ' (NRB)' : ''}
-                  </button>
-                ))}
+                {[5, 10, 15, 20, 25, 30, 40]
+                  .filter((yr) => yr <= typeConfig.maxTenureYears)
+                  .map((yr) => (
+                    <button
+                      key={yr}
+                      type="button"
+                      onClick={() => updateField('tenureYears', yr)}
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
+                        inputs.tenureYears === yr
+                          ? 'bg-slate-800 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {yr}y{yr === 40 ? ' (NRB)' : ''}
+                    </button>
+                  ))}
               </div>
               {inputs.tenureYears > 25 && (
                 <p className="mt-1.5 rounded-lg bg-sky-50 px-2.5 py-1.5 text-[11px] leading-snug text-sky-900">

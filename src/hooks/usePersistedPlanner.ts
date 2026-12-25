@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { PlannerInputs } from '../lib/loanMath';
+import { parseShareParams } from '../lib/shareLink';
 import {
   PLANNER_STORAGE_KEY,
   reconcileStorageVersion,
@@ -19,6 +20,7 @@ export const DEFAULT_PLANNER_STATE: PersistedPlannerState = {
     existingEMI: 0,
     targetMaxRatioPercent: 30,
     stressBufferPercent: 0,
+    loanType: 'home',
   },
   selectedBankId: 'rbb',
   compactCurrency: true,
@@ -27,6 +29,22 @@ export const DEFAULT_PLANNER_STATE: PersistedPlannerState = {
 function loadInitialState(): PersistedPlannerState {
   try {
     reconcileStorageVersion(localStorage);
+    const shared =
+      typeof window !== 'undefined'
+        ? parseShareParams(window.location.search)
+        : null;
+    if (shared) {
+      return {
+        ...DEFAULT_PLANNER_STATE,
+        inputs: {
+          ...DEFAULT_PLANNER_STATE.inputs,
+          ...(shared.inputs ?? {}),
+        },
+        selectedBankId:
+          shared.selectedBankId ?? DEFAULT_PLANNER_STATE.selectedBankId,
+      };
+    }
+
     const raw = localStorage.getItem(PLANNER_STORAGE_KEY);
     if (!raw) return DEFAULT_PLANNER_STATE;
     const parsed = JSON.parse(raw) as Partial<PersistedPlannerState>;
@@ -103,3 +121,4 @@ export function usePersistedPlanner() {
     isModified,
   };
 }
+

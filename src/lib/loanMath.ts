@@ -25,6 +25,44 @@ export interface BankOverride {
 }
 
 export type RiskLevel = 'safe' | 'moderate' | 'stretched' | 'trap';
+export type LoanType = 'home' | 'auto' | 'education';
+
+export const LOAN_TYPE_CONFIG: Record<
+  LoanType,
+  {
+    label: string;
+    maxTenureYears: number;
+    defaultTenureYears: number;
+    defaultLoanAmount: number;
+    spreadDeltaPercent: number;
+    ltvNote: string;
+  }
+> = {
+  home: {
+    label: 'Home Loan',
+    maxTenureYears: 40,
+    defaultTenureYears: 20,
+    defaultLoanAmount: 10_000_000,
+    spreadDeltaPercent: 0,
+    ltvNote: 'Up to 80% LTV (first-time buyers)',
+  },
+  auto: {
+    label: 'Auto Loan',
+    maxTenureYears: 8,
+    defaultTenureYears: 7,
+    defaultLoanAmount: 3_000_000,
+    spreadDeltaPercent: 0.5,
+    ltvNote: 'Typically 50%–60% LTV, +0.5% spread',
+  },
+  education: {
+    label: 'Education Loan',
+    maxTenureYears: 15,
+    defaultTenureYears: 10,
+    defaultLoanAmount: 2_500_000,
+    spreadDeltaPercent: 0.75,
+    ltvNote: 'Collateral-backed, +0.75% spread',
+  },
+};
 
 export interface PlannerInputs {
   loanAmount: number;
@@ -33,6 +71,7 @@ export interface PlannerInputs {
   existingEMI: number;
   targetMaxRatioPercent: number;
   stressBufferPercent: number;
+  loanType?: LoanType;
 }
 
 export interface BankEvaluation {
@@ -139,8 +178,14 @@ export function evaluateBankScenario(
         override.customWorstBaseRate !== undefined),
   );
 
+  const loanSpreadDelta =
+    override?.typicalPremium !== undefined
+      ? 0
+      : LOAN_TYPE_CONFIG[inputs.loanType ?? 'home'].spreadDeltaPercent;
+
   const effectiveCurrentBase = override?.currentBaseRate ?? bank.currentBaseRate;
-  const effectivePremium = override?.typicalPremium ?? bank.typicalPremium;
+  const effectivePremium =
+    (override?.typicalPremium ?? bank.typicalPremium) + loanSpreadDelta;
   const effectiveWorstBase =
     (override?.customWorstBaseRate ?? fiveYearMaxBase) + inputs.stressBufferPercent;
 
@@ -265,5 +310,193 @@ export function formatNPR(amount: number, mode: 'full' | 'compact' = 'full'): st
   }
 
   return `${sign}रू ${abs.toLocaleString('en-IN')}`;
+}
+
+export interface PrepaymentSchedulePoint {
+  year: number;
+  baselineBalance: number;
+  acceleratedBalance: number;
+}
+
+export interface PrepaymentResult {
+  baselineMonths: number;
+  newMonths: number;
+  monthsSaved: number;
+  yearsSaved: number;
+  baselineTotalInterest: number;
+  newTotalInterest: number;
+  interestSaved: number;
+  yearlySchedule: PrepaymentSchedulePoint[];
+}
+
+/**
+ * Simulates month-by-month reducing-balance amortization with extra monthly payments
+ * and an annual lump-sum prepayment (e.g., Dashain/annual bonus applied every 12th month).
+ */
+export function simulatePrepayment(
+  principal: number,
+  annualRatePercent: number,
+  tenureYears: number,
+  extraMonthly: number,
+  annualLumpSum: number,
+): PrepaymentResult {
+  const totalMonths = Math.max(1, Math.round(tenureYears * 12));
+  if (principal <= 0) {
+    return {
+      baselineMonths: totalMonths,
+      newMonths: totalMonths,
+      monthsSaved: 0,
+      yearsSaved: 0,
+      baselineTotalInterest: 0,
+      newTotalInterest: 0,
+      interestSaved: 0,
+      yearlySchedule: [],
+    };
+  }
+
+  const monthlyRate = Math.max(0, annualRatePercent) / 12 / 100;
+  const baseEMI = calculateEMI(principal, annualRatePercent, tenureYears);
+  const safeExtra = Math.max(0, extraMonthly);
+  const safeLump = Math.max(0, annualLumpSum);
+
+  let baseBal = principal;
+  let accBal = principal;
+  let baselineTotalInterest = 0;
+  let newTotalInterest = 0;
+  let newMonths = 0;
+
+  const yearlySchedule: PrepaymentSchedulePoint[] = [
+    { year: 0, baselineBalance: Math.round(principal), acceleratedBalance: Math.round(principal) },
+  ];
+
+  for (let m = 1; m <= totalMonths; m++) {
+    if (baseBal > 0) {
+      const baseInt = baseBal * monthlyRate;
+      baselineTotalInterest += baseInt;
+      const basePrin = Math.min(baseBal, baseEMI - baseInt);
+      baseBal = Math.max(0, baseBal - basePrin);
+    }
+
+    if (accBal > 0) {
+      const accInt = accBal * monthlyRate;
+      newTotalInterest += accInt;
+      const lumpThisMonth = m % 12 === 0 ? safeLump : 0;
+      const totalPayment = baseEMI + safeExtra + lumpThisMonth;
+      const accPrin = Math.min(accBal, totalPayment - accInt);
+      accBal = Math.max(0, accBal - accPrin);
+      newMonths = m;
+    }
+
+    if (m % 12 === 0 || m === totalMonths) {
+      yearlySchedule.push({
+        year: Math.ceil(m / 12),
+        baselineBalance: Math.round(baseBal),
+        acceleratedBalance: Math.round(accBal),
+      });
+    }
+  }
+
+  const monthsSaved = Math.max(0, totalMonths - newMonths);
+  return {
+    baselineMonths: totalMonths,
+    newMonths,
+    monthsSaved,
+    yearsSaved: Number((monthsSaved / 12).toFixed(1)),
+    baselineTotalInterest,
+    newTotalInterest,
+    interestSaved: Math.max(0, baselineTotalInterest - newTotalInterest),
+    yearlySchedule,
+  };
+}
+
+export interface RentVsBuyResult {
+  propertyValue: number;
+  downPaymentAmount: number;
+  monthlyExtraCostGood: number;
+  monthlyExtraCostWorst: number;
+  fiveYearRentCost: number;
+  fiveYearGoodInterest: number;
+  fiveYearWorstInterest: number;
+}
+
+/**
+ * Compares monthly renting cost against Good-Case and Worst-Case EMI,
+ * plus 5-year cumulative rent vs. interest paid.
+ */
+export function evaluateRentVsBuy(
+  loanAmount: number,
+  downPaymentPercent: number,
+  goodEMI: number,
+  worstEMI: number,
+  monthlyRent: number,
+  annualRentIncreasePercent = 5,
+): RentVsBuyResult {
+  const safeLtvRatio = Math.max(0.1, Math.min(0.95, 1 - downPaymentPercent / 100));
+  const propertyValue = loanAmount / safeLtvRatio;
+  const downPaymentAmount = Math.max(0, propertyValue - loanAmount);
+
+  let fiveYearRentCost = 0;
+  let currentRent = Math.max(0, monthlyRent);
+  for (let yr = 1; yr <= 5; yr++) {
+    fiveYearRentCost += currentRent * 12;
+    currentRent *= 1 + Math.max(0, annualRentIncreasePercent) / 100;
+  }
+
+  return {
+    propertyValue,
+    downPaymentAmount,
+    monthlyExtraCostGood: goodEMI - monthlyRent,
+    monthlyExtraCostWorst: worstEMI - monthlyRent,
+    fiveYearRentCost,
+    fiveYearGoodInterest: goodEMI * 60,
+    fiveYearWorstInterest: worstEMI * 60,
+  };
+}
+
+export interface YearlyAmortizationRow {
+  year: number;
+  principalPaid: number;
+  interestPaid: number;
+  endingBalance: number;
+}
+
+/**
+ * Generates a year-by-year amortization schedule (principal, interest, ending balance).
+ */
+export function buildYearlyAmortization(
+  principal: number,
+  annualRatePercent: number,
+  tenureYears: number,
+): YearlyAmortizationRow[] {
+  if (principal <= 0 || tenureYears <= 0) return [];
+  const totalMonths = Math.round(tenureYears * 12);
+  const monthlyRate = Math.max(0, annualRatePercent) / 12 / 100;
+  const emi = calculateEMI(principal, annualRatePercent, tenureYears);
+
+  let balance = principal;
+  let yearPrincipal = 0;
+  let yearInterest = 0;
+  const rows: YearlyAmortizationRow[] = [];
+
+  for (let m = 1; m <= totalMonths; m++) {
+    const interest = balance * monthlyRate;
+    const principalPart = Math.min(balance, emi - interest);
+    balance = Math.max(0, balance - principalPart);
+    yearPrincipal += principalPart;
+    yearInterest += interest;
+
+    if (m % 12 === 0 || m === totalMonths) {
+      rows.push({
+        year: Math.ceil(m / 12),
+        principalPaid: Math.round(yearPrincipal),
+        interestPaid: Math.round(yearInterest),
+        endingBalance: Math.round(balance),
+      });
+      yearPrincipal = 0;
+      yearInterest = 0;
+    }
+  }
+
+  return rows;
 }
 

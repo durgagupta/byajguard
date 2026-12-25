@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildYearlyAmortization,
   calculateEMI,
   calculateMaxLoanFromEMI,
   classifyIncomeRatio,
   evaluateBankScenario,
+  evaluateRentVsBuy,
   formatNPR,
+  simulatePrepayment,
   type NepalBank,
 } from './loanMath';
 
@@ -129,6 +132,39 @@ describe('formatNPR', () => {
     expect(formatNPR(15_000_000, 'compact')).toBe('रू 1.50 Cr');
     expect(formatNPR(4_550_000, 'compact')).toBe('रू 45.50 Lakh');
     expect(formatNPR(75_000, 'compact')).toBe('रू 75,000');
+  });
+});
+
+describe('simulatePrepayment', () => {
+  it('saves years and interest when paying extra monthly and annual Dashain lump sum', () => {
+    const baseline = simulatePrepayment(10_000_000, 10, 20, 0, 0);
+    expect(baseline.monthsSaved).toBe(0);
+    expect(baseline.interestSaved).toBe(0);
+
+    const accelerated = simulatePrepayment(10_000_000, 10, 20, 10_000, 100_000);
+    expect(accelerated.monthsSaved).toBeGreaterThan(60);
+    expect(accelerated.interestSaved).toBeGreaterThan(3_000_000);
+    expect(accelerated.yearlySchedule.length).toBeGreaterThan(10);
+  });
+});
+
+describe('evaluateRentVsBuy', () => {
+  it('computes property value, down payment, and 5-year rent vs interest', () => {
+    const res = evaluateRentVsBuy(8_000_000, 20, 55_000, 85_000, 30_000, 5);
+    expect(res.propertyValue).toBeCloseTo(10_000_000, 0);
+    expect(res.downPaymentAmount).toBeCloseTo(2_000_000, 0);
+    expect(res.monthlyExtraCostGood).toBe(25_000);
+    expect(res.monthlyExtraCostWorst).toBe(55_000);
+    expect(res.fiveYearRentCost).toBeGreaterThan(1_800_000);
+  });
+});
+
+describe('buildYearlyAmortization', () => {
+  it('pays off full principal by the final year', () => {
+    const rows = buildYearlyAmortization(5_000_000, 8, 15);
+    expect(rows).toHaveLength(15);
+    expect(rows[0].interestPaid).toBeGreaterThan(rows[0].principalPaid);
+    expect(rows[14].endingBalance).toBe(0);
   });
 });
 
