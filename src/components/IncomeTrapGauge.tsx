@@ -21,11 +21,23 @@ interface Props {
 }
 
 export function IncomeTrapGauge({ evaluation, inputs }: Props) {
+  const minRate = Math.max(
+    2,
+    Math.floor((evaluation.currentRate - 0.5) * 2) / 2,
+  );
+  const maxRate = Math.max(
+    minRate + 2,
+    Math.ceil((evaluation.worstRate + 1) * 2) / 2,
+  );
+
   const sensitivityData = buildSensitivityCurve(
     inputs.loanAmount,
     inputs.tenureYears,
     inputs.monthlyIncome,
     inputs.existingEMI,
+    minRate,
+    maxRate,
+    0.5,
   );
 
   const clampedGood = Math.min(100, Math.max(0, evaluation.goodIncomeRatio));
@@ -135,10 +147,13 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-slate-900">
-              EMI Shock Curve (5% to 15% Interest Rate)
+              EMI Shock Curve ({evaluation.bank.shortName}:{' '}
+              {evaluation.currentRate.toFixed(2)}% to{' '}
+              {evaluation.worstRate.toFixed(2)}%)
             </h3>
             <p className="text-xs text-slate-500">
-              How your monthly EMI climbs as base rates rise
+              Monthly EMI from {evaluation.bank.shortName}&apos;s Current Full
+              Rate to 5-Yr Peak Full Rate
             </p>
           </div>
           <span className="font-mono-num text-xs font-semibold text-slate-500">
@@ -150,7 +165,7 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={sensitivityData}
-              margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+              margin={{ top: 22, right: 16, left: 0, bottom: 0 }}
             >
               <defs>
                 <linearGradient id="emiGrad" x1="0" y1="0" x2="0" y2="1">
@@ -161,7 +176,10 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis
                 dataKey="rate"
-                tickFormatter={(v) => `${v}%`}
+                type="number"
+                domain={[minRate, maxRate]}
+                tickCount={6}
+                tickFormatter={(v) => `${Number(v).toFixed(1)}%`}
                 tick={{ fontSize: 11, fill: '#64748b' }}
               />
               <YAxis
@@ -174,7 +192,9 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
                   formatNPR(value, 'full'),
                   'Monthly EMI',
                 ]}
-                labelFormatter={(label) => `Interest Rate: ${label}%`}
+                labelFormatter={(label) =>
+                  `Interest Rate: ${Number(label).toFixed(2)}%`
+                }
                 contentStyle={{
                   borderRadius: '12px',
                   borderColor: '#e2e8f0',
@@ -182,22 +202,22 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
                 }}
               />
               <ReferenceLine
-                x={Number((Math.round(evaluation.currentRate * 2) / 2).toFixed(1))}
+                x={Number(evaluation.currentRate.toFixed(2))}
                 stroke="#059669"
                 strokeDasharray="4 4"
                 label={{
-                  value: 'Now',
+                  value: `Now (${evaluation.currentRate.toFixed(2)}%)`,
                   position: 'top',
                   fill: '#059669',
                   fontSize: 10,
                 }}
               />
               <ReferenceLine
-                x={Number((Math.round(evaluation.worstRate * 2) / 2).toFixed(1))}
+                x={Number(evaluation.worstRate.toFixed(2))}
                 stroke="#e11d48"
                 strokeDasharray="4 4"
                 label={{
-                  value: 'Peak',
+                  value: `Peak (${evaluation.worstRate.toFixed(2)}%)`,
                   position: 'top',
                   fill: '#e11d48',
                   fontSize: 10,
