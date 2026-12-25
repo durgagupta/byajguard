@@ -79,7 +79,7 @@ export function App() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-500">
-                5-Year Worst-Case Base Rate &amp; EMI Trap Analyzer
+                Last 5-Year Worst-Case Base Rate &amp; EMI Trap Analyzer
               </p>
             </div>
           </div>
@@ -189,7 +189,7 @@ export function App() {
             <span className="font-medium text-slate-700">
               byajguard.durgagupta.com.np
             </span>{' '}
-            · Historical 5-year Base Rate snapshots (2021–2026) are for
+            · Historical last 5-year Base Rate snapshots (2021–2026) are for
             educational planning. Always verify the latest monthly Base Rate
             notice and sanctioned premium directly with your bank.
           </p>

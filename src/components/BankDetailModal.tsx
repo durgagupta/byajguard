@@ -97,7 +97,7 @@ export function BankDetailModal({
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between">
             <h4 className="text-xs font-bold tracking-wide text-slate-700 uppercase">
-              5-Year Historical Base Rate (2021–2026)
+              Last 5-Year Historical Base Rate (2021–2026)
             </h4>
             <span className="font-mono-num text-xs text-slate-500">
               Min {evaluation.fiveYearMinBase.toFixed(2)}% · Peak{' '}
@@ -154,7 +154,7 @@ export function BankDetailModal({
             </div>
           </div>
           <div className="rounded-xl bg-slate-100 p-3">
-            <div className="text-slate-600">5-Yr Avg EMI ({evaluation.avgRate.toFixed(2)}%)</div>
+            <div className="text-slate-600">Last 5-Yr Avg EMI ({evaluation.avgRate.toFixed(2)}%)</div>
             <div className="font-mono-num mt-0.5 text-sm font-bold text-slate-900">
               {formatNPR(evaluation.avgEMI, 'full')}
             </div>

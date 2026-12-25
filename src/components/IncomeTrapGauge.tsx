@@ -44,7 +44,7 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
     safe: {
       label: 'Safe Zone (≤ 30%)',
       cls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-      msg: 'Comfortable buffer even if Nepal bank base rates return to 5-year highs.',
+      msg: 'Comfortable buffer even if Nepal bank base rates return to last 5-year highs.',
     },
     moderate: {
       label: 'Moderate Load (31% – 45%)',
@@ -148,7 +148,7 @@ export function IncomeTrapGauge({ evaluation, inputs }: Props) {
               {minRate.toFixed(1)}% to {maxRate.toFixed(0)}%)
             </h3>
             <p className="text-xs text-slate-500">
-              Now ({evaluation.currentRate.toFixed(2)}%) vs. 5-Yr Peak (
+              Now ({evaluation.currentRate.toFixed(2)}%) vs. Last 5-Yr Peak (
               {evaluation.worstRate.toFixed(2)}%) up to {maxRate.toFixed(0)}%
             </p>
           </div>

@@ -63,7 +63,7 @@ export function PlannerInputs({ inputs, onChange, compactCurrency }: Props) {
               Your Loan &amp; Household Income Profile
             </h2>
             <p className="text-xs text-slate-500">
-              {typeConfig.ltvNote} · Stress-tested against 5-year peak base rates
+              {typeConfig.ltvNote} · Stress-tested against last 5-year peak base rates
             </p>
           </div>
         </div>
@@ -221,7 +221,7 @@ export function PlannerInputs({ inputs, onChange, compactCurrency }: Props) {
                 ))}
               </div>
               <p className="mt-1 text-[11px] text-slate-400">
-                Added on top of 5-yr peak base rate
+                Added on top of last 5-yr peak base rate
               </p>
             </div>
           </div>

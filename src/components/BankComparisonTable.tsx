@@ -89,7 +89,7 @@ export function BankComparisonTable({
               All 20 Nepal Commercial Banks — Good vs. Worst Case
             </h2>
             <p className="text-xs text-slate-500">
-              Click any bank to preview it above, or click &ldquo;5-Yr History / Edit&rdquo; to customize its offer rate
+              Click any bank to preview it above, or click &ldquo;Last 5-Yr / Edit&rdquo; to customize its offer rate
             </p>
           </div>
         </div>
@@ -128,7 +128,7 @@ export function BankComparisonTable({
             >
               <option value="worstEMI">Lowest Worst-Case EMI</option>
               <option value="goodEMI">Lowest Current EMI</option>
-              <option value="volatility">Lowest 5-Yr Volatility</option>
+              <option value="volatility">Lowest Last 5-Yr Volatility</option>
               <option value="name">Bank Name (A–Z)</option>
             </select>
           </div>
@@ -141,7 +141,7 @@ export function BankComparisonTable({
             <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
               <th className="px-4 py-3">Bank</th>
               <th className="px-3 py-3 text-right">Current Full Rate</th>
-              <th className="px-3 py-3 text-right">5-Yr Peak Full Rate</th>
+              <th className="px-3 py-3 text-right">Last 5-Yr Peak Full Rate</th>
               <th className="px-3 py-3 text-right">Good EMI / mo</th>
               <th className="px-3 py-3 text-right">Worst EMI / mo</th>
               <th className="px-3 py-3 text-right">Worst Income %</th>
@@ -233,7 +233,7 @@ export function BankComparisonTable({
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700"
                     >
                       <Edit3 className="h-3 w-3" />
-                      5-Yr / Edit
+                      Last 5-Yr / Edit
                     </button>
                   </td>
                 </tr>

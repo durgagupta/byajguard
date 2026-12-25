@@ -84,7 +84,7 @@ export function ScenarioSummaryCards({
             ) : (
               <TrendingUp className="h-3.5 w-3.5" />
             )}
-            Worst Case (5-Yr Peak)
+            Worst Case (Last 5-Yr Peak)
           </span>
           <span className="font-mono-num text-xs font-bold text-rose-700">
             +{formatNPR(evaluation.emiJumpAmount, 'full')}/mo
@@ -93,7 +93,7 @@ export function ScenarioSummaryCards({
 
         <div className="mt-4">
           <div className="text-xs text-slate-600">
-            Monthly EMI if Base Rate Hits 5-Yr Peak
+            Monthly EMI if Base Rate Hits Last 5-Yr Peak
           </div>
           <div className="font-mono-num mt-0.5 text-2xl font-extrabold text-slate-900 sm:text-3xl">
             {formatNPR(evaluation.worstEMI, 'full')}
