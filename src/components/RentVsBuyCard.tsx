@@ -20,8 +20,17 @@ export function RentVsBuyCard({
 }: Props) {
   const [monthlyRent, setMonthlyRent] = useState(30_000);
   const [downPaymentPercent, setDownPaymentPercent] = useState(20);
+  const [comparisonYears, setComparisonYears] = useState(5);
 
   const mode = compactCurrency ? 'compact' : 'full';
+
+  const yearPresets = useMemo(() => {
+    const base = [5, 10, 15, 20];
+    if (!base.includes(inputs.tenureYears)) {
+      base.push(inputs.tenureYears);
+    }
+    return base.sort((a, b) => a - b);
+  }, [inputs.tenureYears]);
 
   const result = useMemo(
     () =>
@@ -31,6 +40,8 @@ export function RentVsBuyCard({
         evaluation.goodEMI,
         evaluation.worstEMI,
         monthlyRent,
+        comparisonYears,
+        inputs.tenureYears,
       ),
     [
       inputs.loanAmount,
@@ -38,6 +49,8 @@ export function RentVsBuyCard({
       evaluation.goodEMI,
       evaluation.worstEMI,
       monthlyRent,
+      comparisonYears,
+      inputs.tenureYears,
     ],
   );
 
@@ -50,13 +63,33 @@ export function RentVsBuyCard({
           </div>
           <div>
             <h3 className="text-base font-bold text-slate-900">
-              Rent vs. Buy Reality Check
+              Rent vs. Buy Reality Check ({evaluation.bank.shortName})
             </h3>
             <p className="text-xs text-slate-500">
               Compare your monthly rent against Good-Case &amp; Worst-Case EMI +
               upfront down payment
             </p>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
+          <span className="px-2 text-[11px] font-medium text-slate-500">
+            Compare:
+          </span>
+          {yearPresets.map((yr) => (
+            <button
+              key={yr}
+              type="button"
+              onClick={() => setComparisonYears(yr)}
+              className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                comparisonYears === yr
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {yr}y
+            </button>
+          ))}
         </div>
       </div>
 
@@ -113,10 +146,10 @@ export function RentVsBuyCard({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-8">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="text-xs font-semibold text-slate-600">
-              5-Year Rent Total (5%/yr hike)
+              {result.horizonYears}-Year Rent Total (5%/yr hike)
             </div>
             <div className="font-mono-num mt-1 text-xl font-extrabold text-slate-900">
-              {formatNPR(result.fiveYearRentCost, mode)}
+              {formatNPR(result.horizonRentCost, mode)}
             </div>
             <div className="mt-2 text-[11px] text-slate-500">
               Current rent: {formatNPR(monthlyRent, 'full')}/mo
@@ -132,7 +165,8 @@ export function RentVsBuyCard({
               {formatNPR(result.monthlyExtraCostGood, 'full')}/mo
             </div>
             <div className="mt-2 text-[11px] text-emerald-800">
-              5-Yr EMI outflow: {formatNPR(result.fiveYearGoodInterest, mode)}
+              {result.horizonYears}-Yr EMI outflow:{' '}
+              {formatNPR(result.horizonGoodOutflow, mode)}
             </div>
           </div>
 
@@ -145,7 +179,8 @@ export function RentVsBuyCard({
               {formatNPR(result.monthlyExtraCostWorst, 'full')}/mo
             </div>
             <div className="mt-2 text-[11px] text-rose-800">
-              5-Yr EMI outflow: {formatNPR(result.fiveYearWorstInterest, mode)}
+              {result.horizonYears}-Yr EMI outflow:{' '}
+              {formatNPR(result.horizonWorstOutflow, mode)}
             </div>
           </div>
         </div>
@@ -153,4 +188,3 @@ export function RentVsBuyCard({
     </section>
   );
 }
-

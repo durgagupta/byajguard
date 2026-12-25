@@ -149,13 +149,15 @@ describe('simulatePrepayment', () => {
 });
 
 describe('evaluateRentVsBuy', () => {
-  it('computes property value, down payment, and 5-year rent vs interest', () => {
-    const res = evaluateRentVsBuy(8_000_000, 20, 55_000, 85_000, 30_000, 5);
+  it('computes property value, down payment, and selected-horizon rent vs EMI', () => {
+    const res = evaluateRentVsBuy(8_000_000, 20, 55_000, 85_000, 30_000, 10, 20, 5);
     expect(res.propertyValue).toBeCloseTo(10_000_000, 0);
     expect(res.downPaymentAmount).toBeCloseTo(2_000_000, 0);
     expect(res.monthlyExtraCostGood).toBe(25_000);
     expect(res.monthlyExtraCostWorst).toBe(55_000);
-    expect(res.fiveYearRentCost).toBeGreaterThan(1_800_000);
+    expect(res.horizonYears).toBe(10);
+    expect(res.horizonRentCost).toBeGreaterThan(3_600_000);
+    expect(res.horizonGoodOutflow).toBe(55_000 * 120);
   });
 });
 

@@ -414,14 +414,15 @@ export interface RentVsBuyResult {
   downPaymentAmount: number;
   monthlyExtraCostGood: number;
   monthlyExtraCostWorst: number;
-  fiveYearRentCost: number;
-  fiveYearGoodInterest: number;
-  fiveYearWorstInterest: number;
+  horizonYears: number;
+  horizonRentCost: number;
+  horizonGoodOutflow: number;
+  horizonWorstOutflow: number;
 }
 
 /**
  * Compares monthly renting cost against Good-Case and Worst-Case EMI,
- * plus 5-year cumulative rent vs. interest paid.
+ * plus cumulative rent vs. EMI outflow over the selected comparison horizon.
  */
 export function evaluateRentVsBuy(
   loanAmount: number,
@@ -429,16 +430,20 @@ export function evaluateRentVsBuy(
   goodEMI: number,
   worstEMI: number,
   monthlyRent: number,
+  comparisonYears = 5,
+  tenureYears = 20,
   annualRentIncreasePercent = 5,
 ): RentVsBuyResult {
   const safeLtvRatio = Math.max(0.1, Math.min(0.95, 1 - downPaymentPercent / 100));
   const propertyValue = loanAmount / safeLtvRatio;
   const downPaymentAmount = Math.max(0, propertyValue - loanAmount);
+  const horizonYears = Math.max(1, Math.round(comparisonYears));
+  const emiYears = Math.min(horizonYears, Math.max(1, Math.round(tenureYears)));
 
-  let fiveYearRentCost = 0;
+  let horizonRentCost = 0;
   let currentRent = Math.max(0, monthlyRent);
-  for (let yr = 1; yr <= 5; yr++) {
-    fiveYearRentCost += currentRent * 12;
+  for (let yr = 1; yr <= horizonYears; yr++) {
+    horizonRentCost += currentRent * 12;
     currentRent *= 1 + Math.max(0, annualRentIncreasePercent) / 100;
   }
 
@@ -447,9 +452,10 @@ export function evaluateRentVsBuy(
     downPaymentAmount,
     monthlyExtraCostGood: goodEMI - monthlyRent,
     monthlyExtraCostWorst: worstEMI - monthlyRent,
-    fiveYearRentCost,
-    fiveYearGoodInterest: goodEMI * 60,
-    fiveYearWorstInterest: worstEMI * 60,
+    horizonYears,
+    horizonRentCost,
+    horizonGoodOutflow: goodEMI * 12 * emiYears,
+    horizonWorstOutflow: worstEMI * 12 * emiYears,
   };
 }
 
