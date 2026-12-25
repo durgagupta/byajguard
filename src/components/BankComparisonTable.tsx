@@ -1,4 +1,11 @@
-import { ArrowUpDown, Award, Building2, Edit3, Search } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Award,
+  Building2,
+  Edit3,
+  ExternalLink,
+  Search,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   formatNPR,
@@ -182,10 +189,24 @@ export function BankComparisonTable({
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500">
-                          {ev.bank.shortName} · {ev.bank.category} · Base{' '}
-                          {ev.effectiveCurrentBase.toFixed(2)}% +{' '}
-                          {ev.effectivePremium.toFixed(2)}%
+                        <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500">
+                          <span>
+                            {ev.bank.shortName} · {ev.bank.category} · Base{' '}
+                            {ev.effectiveCurrentBase.toFixed(2)}% +{' '}
+                            {ev.effectivePremium.toFixed(2)}%
+                          </span>
+                          {ev.bank.sourceUrl && (
+                            <a
+                              href={ev.bank.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-0.5 font-semibold text-emerald-700 hover:underline"
+                            >
+                              · Source
+                              <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
                         </div>
                       </div>
                     </div>
