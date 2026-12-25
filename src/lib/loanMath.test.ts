@@ -160,9 +160,10 @@ describe('evaluateRentVsBuy', () => {
 });
 
 describe('buildYearlyAmortization', () => {
-  it('pays off full principal by the final year', () => {
+  it('pays off full principal by the final year and includes monthly rows', () => {
     const rows = buildYearlyAmortization(5_000_000, 8, 15);
     expect(rows).toHaveLength(15);
+    expect(rows[0].months).toHaveLength(12);
     expect(rows[0].interestPaid).toBeGreaterThan(rows[0].principalPaid);
     expect(rows[14].endingBalance).toBe(0);
   });

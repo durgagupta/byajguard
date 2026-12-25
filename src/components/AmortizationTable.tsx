@@ -1,5 +1,5 @@
-import { CalendarDays, ChevronDown, ChevronUp } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CalendarDays, ChevronDown, ChevronUp, Minus, Plus } from 'lucide-react';
+import { Fragment, useMemo, useState } from 'react';
 import {
   buildYearlyAmortization,
   formatNPR,
@@ -19,7 +19,22 @@ export function AmortizationTable({
   compactCurrency,
 }: Props) {
   const [expanded, setExpanded] = useState(false);
+  const [expandedYears, setExpandedYears] = useState<Set<number>>(
+    () => new Set([1]),
+  );
   const mode = compactCurrency ? 'compact' : 'full';
+
+  const toggleYear = (year: number) => {
+    setExpandedYears((prev) => {
+      const next = new Set(prev);
+      if (next.has(year)) {
+        next.delete(year);
+      } else {
+        next.add(year);
+      }
+      return next;
+    });
+  };
 
   const { goodRows, worstRows } = useMemo(() => {
     if (!expanded) return { goodRows: [], worstRows: [] };
@@ -59,8 +74,9 @@ export function AmortizationTable({
               Yearly Amortization Schedule ({evaluation.bank.shortName})
             </h3>
             <p className="text-xs text-slate-500">
-              Year-by-year Principal vs. Interest breakdown (Good Case{' '}
-              {evaluation.currentRate.toFixed(2)}% vs. Worst Case{' '}
+              Click any year&apos;s <strong className="text-slate-700">+</strong>{' '}
+              to inspect monthly Principal vs. Interest (Good{' '}
+              {evaluation.currentRate.toFixed(2)}% vs. Worst{' '}
               {evaluation.worstRate.toFixed(2)}%)
             </p>
           </div>
@@ -80,11 +96,11 @@ export function AmortizationTable({
       </button>
 
       {expanded && (
-        <div className="max-h-96 overflow-auto border-t border-slate-100">
+        <div className="max-h-[28rem] overflow-auto border-t border-slate-100">
           <table className="w-full min-w-[700px] text-left text-xs">
-            <thead className="sticky top-0 bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase">
+            <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase">
               <tr>
-                <th className="px-4 py-2.5">Year</th>
+                <th className="px-4 py-2.5">Year / Month</th>
                 <th className="px-3 py-2.5 text-right text-emerald-700">
                   Good Principal
                 </th>
@@ -105,27 +121,73 @@ export function AmortizationTable({
             <tbody className="divide-y divide-slate-100">
               {goodRows.map((g, idx) => {
                 const w = worstRows[idx];
+                const isYearOpen = expandedYears.has(g.year);
+
                 return (
-                  <tr key={g.year} className="hover:bg-slate-50">
-                    <td className="font-mono-num px-4 py-2 font-semibold text-slate-800">
-                      Year {g.year}
-                    </td>
-                    <td className="font-mono-num px-3 py-2 text-right text-slate-700">
-                      {formatNPR(g.principalPaid, mode)}
-                    </td>
-                    <td className="font-mono-num px-3 py-2 text-right text-emerald-700">
-                      {formatNPR(g.interestPaid, mode)}
-                    </td>
-                    <td className="font-mono-num px-3 py-2 text-right text-slate-700">
-                      {w ? formatNPR(w.principalPaid, mode) : '-'}
-                    </td>
-                    <td className="font-mono-num px-3 py-2 text-right font-semibold text-rose-700">
-                      {w ? formatNPR(w.interestPaid, mode) : '-'}
-                    </td>
-                    <td className="font-mono-num px-4 py-2 text-right font-semibold text-slate-900">
-                      {w ? formatNPR(w.endingBalance, mode) : '-'}
-                    </td>
-                  </tr>
+                  <Fragment key={g.year}>
+                    <tr
+                      onClick={() => toggleYear(g.year)}
+                      className="cursor-pointer bg-white transition hover:bg-slate-50"
+                    >
+                      <td className="font-mono-num px-4 py-2.5 font-semibold text-slate-800">
+                        <span className="inline-flex items-center gap-2">
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-slate-600">
+                            {isYearOpen ? (
+                              <Minus className="h-3 w-3" />
+                            ) : (
+                              <Plus className="h-3 w-3" />
+                            )}
+                          </span>
+                          Year {g.year}
+                        </span>
+                      </td>
+                      <td className="font-mono-num px-3 py-2.5 text-right text-slate-700">
+                        {formatNPR(g.principalPaid, mode)}
+                      </td>
+                      <td className="font-mono-num px-3 py-2.5 text-right text-emerald-700">
+                        {formatNPR(g.interestPaid, mode)}
+                      </td>
+                      <td className="font-mono-num px-3 py-2.5 text-right text-slate-700">
+                        {w ? formatNPR(w.principalPaid, mode) : '-'}
+                      </td>
+                      <td className="font-mono-num px-3 py-2.5 text-right font-semibold text-rose-700">
+                        {w ? formatNPR(w.interestPaid, mode) : '-'}
+                      </td>
+                      <td className="font-mono-num px-4 py-2.5 text-right font-semibold text-slate-900">
+                        {w ? formatNPR(w.endingBalance, mode) : '-'}
+                      </td>
+                    </tr>
+
+                    {isYearOpen &&
+                      g.months.map((gm, mIdx) => {
+                        const wm = w?.months[mIdx];
+                        return (
+                          <tr
+                            key={gm.globalMonth}
+                            className="bg-slate-50/70 text-[11px] text-slate-600"
+                          >
+                            <td className="font-mono-num py-1.5 pr-4 pl-11">
+                              Month {gm.monthInYear} (M{gm.globalMonth})
+                            </td>
+                            <td className="font-mono-num px-3 py-1.5 text-right">
+                              {formatNPR(gm.principalPaid, 'full')}
+                            </td>
+                            <td className="font-mono-num px-3 py-1.5 text-right text-emerald-700">
+                              {formatNPR(gm.interestPaid, 'full')}
+                            </td>
+                            <td className="font-mono-num px-3 py-1.5 text-right">
+                              {wm ? formatNPR(wm.principalPaid, 'full') : '-'}
+                            </td>
+                            <td className="font-mono-num px-3 py-1.5 text-right text-rose-700">
+                              {wm ? formatNPR(wm.interestPaid, 'full') : '-'}
+                            </td>
+                            <td className="font-mono-num px-4 py-1.5 text-right font-medium text-slate-700">
+                              {wm ? formatNPR(wm.endingBalance, mode) : '-'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -135,4 +197,3 @@ export function AmortizationTable({
     </section>
   );
 }
-

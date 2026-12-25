@@ -453,15 +453,25 @@ export function evaluateRentVsBuy(
   };
 }
 
-export interface YearlyAmortizationRow {
-  year: number;
+export interface MonthlyAmortizationRow {
+  monthInYear: number;
+  globalMonth: number;
   principalPaid: number;
   interestPaid: number;
   endingBalance: number;
 }
 
+export interface YearlyAmortizationRow {
+  year: number;
+  principalPaid: number;
+  interestPaid: number;
+  endingBalance: number;
+  months: MonthlyAmortizationRow[];
+}
+
 /**
- * Generates a year-by-year amortization schedule (principal, interest, ending balance).
+ * Generates a year-by-year amortization schedule with nested monthly rows
+ * (principal, interest, ending balance).
  */
 export function buildYearlyAmortization(
   principal: number,
@@ -476,6 +486,7 @@ export function buildYearlyAmortization(
   let balance = principal;
   let yearPrincipal = 0;
   let yearInterest = 0;
+  let currentMonths: MonthlyAmortizationRow[] = [];
   const rows: YearlyAmortizationRow[] = [];
 
   for (let m = 1; m <= totalMonths; m++) {
@@ -485,15 +496,25 @@ export function buildYearlyAmortization(
     yearPrincipal += principalPart;
     yearInterest += interest;
 
+    currentMonths.push({
+      monthInYear: ((m - 1) % 12) + 1,
+      globalMonth: m,
+      principalPaid: Math.round(principalPart),
+      interestPaid: Math.round(interest),
+      endingBalance: Math.round(balance),
+    });
+
     if (m % 12 === 0 || m === totalMonths) {
       rows.push({
         year: Math.ceil(m / 12),
         principalPaid: Math.round(yearPrincipal),
         interestPaid: Math.round(yearInterest),
         endingBalance: Math.round(balance),
+        months: currentMonths,
       });
       yearPrincipal = 0;
       yearInterest = 0;
+      currentMonths = [];
     }
   }
 
