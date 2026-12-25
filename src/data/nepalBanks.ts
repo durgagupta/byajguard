@@ -20,11 +20,11 @@ export const NEPAL_BANKS: NepalBank[] = [
     typicalPremium: 0.25, // Home Loan: 4.11% (Poush 2083)
     ltvLimitPercent: 80,
     maxTenureYears: 25,
-    note: 'Poush 2083: 3.86% base + 0.25% = 4.11% home loan. Falgun 2079 peak reached ~9.29%.',
+    note: 'Poush 2083: 3.86% base + 0.25% = 4.11% home loan. Falgun 2079 peak reached 9.29%.',
     fiveYearHistory: [
       { period: '2021 (Ash 78)', baseRate: 5.41 },
       { period: '2022 (Ash 79)', baseRate: 7.63 },
-      { period: '2023 (Ash 80)', baseRate: 7.79 },
+      { period: '2023 Peak (Fal 79)', baseRate: 9.29 },
       { period: '2024 (Ash 81)', baseRate: 6.71 },
       { period: '2025 (Ashw 82)', baseRate: 4.54 },
       { period: '2026 (Poush 83)', baseRate: 3.86 },
@@ -153,11 +153,11 @@ export const NEPAL_BANKS: NepalBank[] = [
     typicalPremium: 0.5, // Home Loan: 5.35% (Poush 2083)
     ltvLimitPercent: 80,
     maxTenureYears: 25,
-    note: 'Poush 2083: 4.85% base + 0.50% = 5.35% home loan.',
+    note: 'Poush 2083: 4.85% base + 0.50% promo = 5.35% home loan. Official Poush 2079 peak base was 11.37% (with 2.5%–3.6% older premiums, total rates hit 14%–15%).',
     fiveYearHistory: [
       { period: '2021 (Ash 78)', baseRate: 7.08 },
       { period: '2022 (Ash 79)', baseRate: 9.99 },
-      { period: '2023 (Ash 80)', baseRate: 10.48 },
+      { period: '2023 Peak (Pou 79)', baseRate: 11.37 },
       { period: '2024 (Ash 81)', baseRate: 8.52 },
       { period: '2025 (Ashw 82)', baseRate: 5.85 },
       { period: '2026 (Poush 83)', baseRate: 4.85 },

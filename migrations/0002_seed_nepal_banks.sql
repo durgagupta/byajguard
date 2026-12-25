@@ -1,10 +1,10 @@
--- Seed all 20 Nepal Class A Commercial Banks & 5-Year Base Rate History (Poush 2083)
+-- Seed all 20 Nepal Class A Commercial Banks & 5-Year Base Rate History
 
-INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note) VALUES ('rbb', 'Rastriya Banijya Bank', 'RBB', 'Government', 3.86, 0.25, 80, 25, 'Poush 2083: 3.86% base + 0.25% = 4.11% home loan. Falgun 2079 peak reached ~9.29%.');
+INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note) VALUES ('rbb', 'Rastriya Banijya Bank', 'RBB', 'Government', 3.86, 0.25, 80, 25, 'Poush 2083: 3.86% base + 0.25% = 4.11% home loan. Falgun 2079 peak reached 9.29%.');
 DELETE FROM bank_base_rate_history WHERE bank_id = 'rbb';
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2021 (Ash 78)', 1, 5.41);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2022 (Ash 79)', 2, 7.63);
-INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2023 (Ash 80)', 3, 7.79);
+INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2023 Peak (Fal 79)', 3, 9.29);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2024 (Ash 81)', 4, 6.71);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2025 (Ashw 82)', 5, 4.54);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('rbb', '2026 (Poush 83)', 6, 3.86);
@@ -63,11 +63,11 @@ INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALU
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('ebl', '2025 (Ashw 82)', 5, 4.86);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('ebl', '2026 (Poush 83)', 6, 4.19);
 
-INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note) VALUES ('lsb', 'Laxmi Sunrise Bank', 'LSB', 'Private', 4.85, 0.5, 80, 25, 'Poush 2083: 4.85% base + 0.50% = 5.35% home loan.');
+INSERT OR REPLACE INTO banks (id, name, short_name, category, current_base_rate, typical_premium, ltv_limit_percent, max_tenure_years, note) VALUES ('lsb', 'Laxmi Sunrise Bank', 'LSB', 'Private', 4.85, 0.5, 80, 25, 'Poush 2083: 4.85% base + 0.50% promo = 5.35% home loan. Official Poush 2079 peak base was 11.37% (with 2.5%–3.6% older premiums, total rates hit 14%–15%).');
 DELETE FROM bank_base_rate_history WHERE bank_id = 'lsb';
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('lsb', '2021 (Ash 78)', 1, 7.08);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('lsb', '2022 (Ash 79)', 2, 9.99);
-INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('lsb', '2023 (Ash 80)', 3, 10.48);
+INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('lsb', '2023 Peak (Pou 79)', 3, 11.37);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('lsb', '2024 (Ash 81)', 4, 8.52);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('lsb', '2025 (Ashw 82)', 5, 5.85);
 INSERT INTO bank_base_rate_history (bank_id, period, sort_order, base_rate) VALUES ('lsb', '2026 (Poush 83)', 6, 4.85);
